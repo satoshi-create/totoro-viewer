@@ -20,7 +20,7 @@ export function VesselGauge({ energyLevel, config, isRich, isSilence }: Props) {
 
   return (
     <motion.div
-      className="absolute top-3 right-3 z-20 flex flex-col items-center"
+      className="absolute top-3 right-3 z-20 flex flex-col items-center sm:top-4 sm:right-4 lg:top-5 lg:right-5"
       initial={{ opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.8, delay: 0.3 }}

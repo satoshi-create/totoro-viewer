@@ -22,7 +22,7 @@ const PHASE_META: Record<SolarPhase, { icon: string; label: string }> = {
 
 interface Props {
   config: PhaseConfig;
-  time: Date;
+  time: Date | null;
   mode: Mode;
   phase: SolarPhase;
 }
@@ -31,26 +31,28 @@ export function BasinHeader({ config, time, mode, phase }: Props) {
   const basin = BASIN_NAMES[mode];
   const phaseMeta = PHASE_META[phase];
 
-  const timeStr = time.toLocaleTimeString("ja-JP", {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: false,
-  });
+  const timeStr =
+    time?.toLocaleTimeString("ja-JP", {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
+    }) ?? "--:--:--";
 
-  const dateStr = time.toLocaleDateString("ja-JP", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
+  const dateStr =
+    time?.toLocaleDateString("ja-JP", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    }) ?? "—";
 
   return (
     <motion.header
-      className="relative z-10 px-4 pt-3 pb-2.5 flex items-start justify-between"
+      className="relative z-30 flex items-start justify-between px-4 pt-3 pb-2.5 lg:rounded-b-xl lg:backdrop-blur-xl"
       style={{
         background: config.glass,
-        backdropFilter: "blur(16px)",
-        WebkitBackdropFilter: "blur(16px)",
+        backdropFilter: "blur(18px)",
+        WebkitBackdropFilter: "blur(18px)",
         borderBottom: `1px solid ${config.glassBorder}`,
         boxShadow: `0 4px 24px ${config.glow}18`,
       }}
@@ -104,6 +106,7 @@ export function BasinHeader({ config, time, mode, phase }: Props) {
       <div className="text-right ml-3 flex-shrink-0">
         <motion.div
           className="tabular-nums"
+          suppressHydrationWarning
           style={{
             color: config.accentColor,
             fontFamily: "var(--font-zen-kaku), sans-serif",
@@ -118,7 +121,10 @@ export function BasinHeader({ config, time, mode, phase }: Props) {
         >
           {timeStr}
         </motion.div>
-        <div style={{ color: config.textMuted, fontSize: "10px", marginTop: "4px", letterSpacing: "0.06em" }}>
+        <div
+          suppressHydrationWarning
+          style={{ color: config.textMuted, fontSize: "10px", marginTop: "4px", letterSpacing: "0.06em" }}
+        >
           {dateStr}
         </div>
 

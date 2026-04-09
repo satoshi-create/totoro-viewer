@@ -59,7 +59,7 @@ export function NarrativeBox({ config, isRich, isSilence }: Props) {
   const glowIntensity = isRich ? "0 0 30px" : isSilence ? "0 0 10px" : "0 0 18px";
 
   return (
-    <div className="absolute bottom-3 left-3 right-16 z-10 pointer-events-none">
+    <div className="pointer-events-none absolute bottom-3 left-3 right-16 z-10 sm:bottom-4 sm:left-4 sm:right-20 lg:bottom-6 lg:left-1/2 lg:right-auto lg:z-20 lg:max-w-xl lg:-translate-x-1/2 lg:px-2">
       <AnimatePresence mode="wait">
         {visible && (
           <motion.div

@@ -5,6 +5,9 @@ import { useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { Mode, PhaseConfig, SolarPhase } from "@/src/lib/totoro/types";
 
+/** Emaki 横長シーン（広画面で水系・段丘が続く） */
+const SCENE_W = 2200;
+
 interface Props {
   config: PhaseConfig;
   mode: Mode;
@@ -176,6 +179,7 @@ function CedarTree({ x, y, h, config }: { x: number; y: number; h: number; confi
 }
 
 function WaterWheel({ x, y, config, isRich }: { x: number; y: number; config: PhaseConfig; isRich: boolean }) {
+  const round = (n: number) => Math.round(n * 1000) / 1000;
   return (
     <g transform={`translate(${x},${y})`}>
       <motion.g
@@ -186,16 +190,18 @@ function WaterWheel({ x, y, config, isRich }: { x: number; y: number; config: Ph
         <circle cx={0} cy={0} r={18} fill="none" stroke="#7a5520" strokeWidth={2.5} />
         {[0, 45, 90, 135, 180, 225, 270, 315].map((a, i) => {
           const rad = (a * Math.PI) / 180;
+          const px = round(Math.cos(rad) * 9);
+          const py = round(Math.sin(rad) * 9);
           return (
             <rect
               key={i}
-              x={Math.cos(rad) * 9 - 3}
-              y={Math.sin(rad) * 9 - 5}
+              x={px - 3}
+              y={py - 5}
               width={8}
               height={10}
               rx={1}
               fill="#6a4818"
-              transform={`rotate(${a}, ${Math.cos(rad) * 9}, ${Math.sin(rad) * 9})`}
+              transform={`rotate(${a}, ${px}, ${py})`}
             />
           );
         })}
@@ -273,6 +279,10 @@ export function LandscapeScene({ config, mode, isRich, isSilence, phase }: Props
     { x: 175, y: 188, color: "#fca5a5", accent: "#ef4444", delay: 2.5 },
     { x: 700, y: 158, color: "#93c5fd", accent: "#3b82f6", delay: 1.2 },
     { x: 820, y: 175, color: "#fde68a", accent: "#f59e0b", delay: 3.1 },
+    { x: 1280, y: 162, color: "#a7f3d0", accent: "#34d399", delay: 0.4 },
+    { x: 1520, y: 150, color: "#ddd6fe", accent: "#8b5cf6", delay: 2.1 },
+    { x: 1780, y: 172, color: "#fecdd3", accent: "#fb7185", delay: 1.1 },
+    { x: 1980, y: 155, color: "#bae6fd", accent: "#0ea5e9", delay: 2.8 },
   ];
 
   const frogs = [
@@ -280,6 +290,10 @@ export function LandscapeScene({ config, mode, isRich, isSilence, phase }: Props
     { x: 820, y: 284, delay: 2.5 },
     { x: 920, y: 281, delay: 1.5 },
     { x: 1050, y: 283, delay: 3.2 },
+    { x: 1380, y: 280, delay: 1.2 },
+    { x: 1620, y: 284, delay: 2.8 },
+    { x: 1880, y: 281, delay: 0.6 },
+    { x: 2050, y: 283, delay: 3.5 },
   ];
 
   const fireflies =
@@ -289,6 +303,9 @@ export function LandscapeScene({ config, mode, isRich, isSilence, phase }: Props
           { x: 480, y: 185, delay: 1.5 },
           { x: 650, y: 215, delay: 0.8 },
           { x: 890, y: 190, delay: 2.2 },
+          { x: 1250, y: 205, delay: 0.5 },
+          { x: 1580, y: 188, delay: 1.9 },
+          { x: 1920, y: 208, delay: 1.1 },
         ]
       : [];
 
@@ -297,11 +314,18 @@ export function LandscapeScene({ config, mode, isRich, isSilence, phase }: Props
   return (
     <div
       ref={scrollRef}
-      className="w-full h-full overflow-x-auto overflow-y-hidden landscape-scroll"
+      className="landscape-scroll totoro-immersive h-full w-full overflow-x-auto overflow-y-hidden lg:overflow-x-hidden"
       style={{ scrollbarWidth: "none", WebkitOverflowScrolling: "touch" } as CSSProperties}
     >
       <style>{`.landscape-scroll::-webkit-scrollbar { display: none; }`}</style>
-      <svg viewBox="0 0 1200 320" width="1200" height="100%" preserveAspectRatio="xMidYMid slice" style={{ display: "block", minHeight: "260px" }} xmlns="http://www.w3.org/2000/svg">
+      <svg
+        viewBox={`0 0 ${SCENE_W} 320`}
+        width="100%"
+        height="100%"
+        preserveAspectRatio="xMidYMid slice"
+        className="block h-full w-full min-w-[2200px] lg:min-w-full"
+        xmlns="http://www.w3.org/2000/svg"
+      >
         <defs>
           <filter id="fogFilter" x="-5%" y="-5%" width="110%" height="110%">
             <feTurbulence type="fractalNoise" baseFrequency="0.012 0.008" numOctaves="3" seed="5" result="noise" />
@@ -346,21 +370,21 @@ export function LandscapeScene({ config, mode, isRich, isSilence, phase }: Props
 
         <g style={{ filter: hillFilter }}>
           <path
-            d="M0,195 L55,135 L105,155 L175,95 L255,128 L330,90 L415,125 L490,85 L570,118 L650,78 L730,112 L810,76 L890,110 L975,80 L1055,112 L1130,82 L1200,108 L1200,320 L0,320 Z"
+            d="M0,195 L55,135 L105,155 L175,95 L255,128 L330,90 L415,125 L490,85 L570,118 L650,78 L730,112 L810,76 L890,110 L975,80 L1055,112 L1130,82 L1200,108 L1360,92 L1520,110 L1680,85 L1840,118 L2000,96 L2200,108 L2200,320 L0,320 Z"
             fill={config.mountain1}
           />
           <path
-            d="M0,238 L70,178 L138,205 L215,158 L295,190 L375,148 L460,180 L545,140 L625,172 L710,132 L790,165 L875,128 L958,164 L1040,136 L1125,170 L1200,150 L1200,320 L0,320 Z"
+            d="M0,238 L70,178 L138,205 L215,158 L295,190 L375,148 L460,180 L545,140 L625,172 L710,132 L790,165 L875,128 L958,164 L1040,136 L1125,170 L1200,150 L1380,168 L1560,152 L1740,172 L1920,148 L2100,165 L2200,154 L2200,320 L0,320 Z"
             fill={config.mountain2}
           />
         </g>
 
         <path
-          d="M0,272 Q80,248 160,262 Q240,250 320,264 Q400,250 480,260 Q560,248 640,262 Q720,250 800,265 Q880,253 960,268 Q1040,255 1120,270 Q1160,264 1200,272 L1200,320 L0,320 Z"
+          d="M0,272 Q80,248 160,262 Q240,250 320,264 Q400,250 480,260 Q560,248 640,262 Q720,250 800,265 Q880,253 960,268 Q1040,255 1120,270 Q1160,264 1200,272 L1380,268 Q1580,254 1780,268 Q1980,258 2200,270 L2200,320 L0,320 Z"
           fill={config.hill1}
           style={{ filter: hillFilter }}
         />
-        <rect x="0" y="298" width="1200" height="22" fill={config.ground} />
+        <rect x="0" y="298" width={SCENE_W} height="22" fill={config.ground} />
 
         {mode !== "Urban" && (
           <g transform="translate(500, 268)">
@@ -382,6 +406,11 @@ export function LandscapeScene({ config, mode, isRich, isSilence, phase }: Props
               { x: 850, h: 90, w: 32 },
               { x: 895, h: 110, w: 38 },
               { x: 940, h: 65, w: 25 },
+              { x: 1280, h: 88, w: 30 },
+              { x: 1325, h: 105, w: 36 },
+              { x: 1580, h: 72, w: 26 },
+              { x: 1750, h: 95, w: 34 },
+              { x: 1920, h: 118, w: 40 },
             ].map((b, i) => (
               <g key={i}>
                 <rect x={b.x} y={238 - b.h} width={b.w} height={b.h} fill={config.mountain2} />
@@ -426,22 +455,25 @@ export function LandscapeScene({ config, mode, isRich, isSilence, phase }: Props
         )}
 
         <g>
-          <path d="M660,278 L1200,278 L1200,298 Q1150,302 1100,298 Q1050,302 1000,298 Q950,302 900,298 Q850,302 800,298 Q750,302 700,298 Q680,300 660,298 Z" fill="url(#canalGrad)" />
+          <path
+            d={`M660,278 L${SCENE_W},278 L${SCENE_W},298 Q2050,302 1900,298 Q1750,302 1600,298 Q1450,302 1300,298 Q1150,302 1000,298 Q850,302 800,298 Q750,302 700,298 Q680,300 660,298 Z`}
+            fill="url(#canalGrad)"
+          />
           {[0, 1, 2].map((i) => (
             <motion.path
               key={i}
-              d={`M665,${281 + i * 4} Q740,${278 + i * 4} 820,${282 + i * 4} Q900,${279 + i * 4} 980,${282 + i * 4} Q1060,${279 + i * 4} 1140,${282 + i * 4} Q1175,${280 + i * 4} 1200,${282 + i * 4}`}
+              d={`M665,${281 + i * 4} Q900,${278 + i * 4} 1150,${282 + i * 4} Q1400,${279 + i * 4} 1650,${282 + i * 4} Q1900,${279 + i * 4} 2150,${282 + i * 4} L${SCENE_W},${281 + i * 4}`}
               fill="none"
               stroke={config.waterHighlight}
               strokeWidth={1.2 - i * 0.3}
               opacity={0.55 - i * 0.12}
-              animate={{ strokeDashoffset: [0, -60] }}
+              animate={{ strokeDashoffset: [0, -80] }}
               style={{ strokeDasharray: "12 8" }}
               transition={{ duration: 3 + i, repeat: Infinity, ease: "linear" }}
             />
           ))}
-          <path d="M660,276 L1200,276" stroke={config.hill2} strokeWidth="2" />
-          <path d="M660,299 L1200,299" stroke={config.ground} strokeWidth="2" />
+          <path d={`M660,276 L${SCENE_W},276`} stroke={config.hill2} strokeWidth="2" />
+          <path d={`M660,299 L${SCENE_W},299`} stroke={config.ground} strokeWidth="2" />
         </g>
 
         <WaterWheel x={710} y={268} config={config} isRich={isRich} />
@@ -482,16 +514,16 @@ export function LandscapeScene({ config, mode, isRich, isSilence, phase }: Props
         <AnimatePresence>
           {isSilence && (
             <motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 2 }}>
-              <rect x={0} y={0} width={1200} height={320} fill={config.fogColor} filter="url(#fogFilter)" />
-              <rect x={0} y={0} width={1200} height={320} fill={`rgba(200,210,220,0.18)`} />
+              <rect x={0} y={0} width={SCENE_W} height={320} fill={config.fogColor} filter="url(#fogFilter)" />
+              <rect x={0} y={0} width={SCENE_W} height={320} fill={`rgba(200,210,220,0.18)`} />
               <motion.path
-                d="M0,290 Q150,275 300,290 Q450,275 600,290 Q750,275 900,290 Q1050,275 1200,290 L1200,320 L0,320 Z"
+                d={`M0,290 Q400,275 800,290 Q1200,275 1600,290 Q2000,275 ${SCENE_W},290 L${SCENE_W},320 L0,320 Z`}
                 fill="rgba(220,225,235,0.38)"
                 animate={{
                   d: [
-                    "M0,290 Q150,275 300,290 Q450,275 600,290 Q750,275 900,290 Q1050,275 1200,290 L1200,320 L0,320 Z",
-                    "M0,284 Q150,295 300,284 Q450,295 600,284 Q750,295 900,284 Q1050,295 1200,284 L1200,320 L0,320 Z",
-                    "M0,290 Q150,275 300,290 Q450,275 600,290 Q750,275 900,290 Q1050,275 1200,290 L1200,320 L0,320 Z",
+                    `M0,290 Q400,275 800,290 Q1200,275 1600,290 Q2000,275 ${SCENE_W},290 L${SCENE_W},320 L0,320 Z`,
+                    `M0,284 Q400,295 800,284 Q1200,295 1600,284 Q2000,295 ${SCENE_W},284 L${SCENE_W},320 L0,320 Z`,
+                    `M0,290 Q400,275 800,290 Q1200,275 1600,290 Q2000,275 ${SCENE_W},290 L${SCENE_W},320 L0,320 Z`,
                   ],
                 }}
                 transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
@@ -500,7 +532,7 @@ export function LandscapeScene({ config, mode, isRich, isSilence, phase }: Props
           )}
         </AnimatePresence>
 
-        <motion.g transform="translate(1170, 290)" opacity="0.5" animate={{ x: [0, 8, 0] }} transition={{ duration: 1.5, repeat: Infinity }}>
+        <motion.g transform={`translate(${SCENE_W - 30}, 290)`} opacity="0.5" animate={{ x: [0, 8, 0] }} transition={{ duration: 1.5, repeat: Infinity }}>
           <text fontSize="12" fill={config.textMuted} textAnchor="middle">
             ›
           </text>
@@ -527,6 +559,17 @@ export function LandscapeScene({ config, mode, isRich, isSilence, phase }: Props
           style={{ fontFamily: "var(--font-zen-kaku), sans-serif", letterSpacing: "0.08em" }}
         >
           ≋ HYDRO NODE
+        </text>
+        <text
+          x={1680}
+          y={312}
+          textAnchor="middle"
+          fontSize="7.5"
+          fill={config.textMuted}
+          opacity="0.65"
+          style={{ fontFamily: "var(--font-zen-kaku), sans-serif", letterSpacing: "0.08em" }}
+        >
+          ≋ BASIN FLOW
         </text>
       </svg>
     </div>

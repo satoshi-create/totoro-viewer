@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import type { Mode, PhaseConfig } from "@/src/lib/totoro/types";
 
@@ -98,18 +99,30 @@ export function MiningDashboard({
   isRich,
   isSilence,
 }: Props) {
+  const [isLg, setIsLg] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const apply = () => setIsLg(mq.matches);
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, []);
+
   const statusColor = isSilence ? "#f97316" : isRich ? "#34d399" : config.accentColor;
   const statusLabel = isSilence ? "SILENCE" : isRich ? "BLOOM" : "STEADY";
 
+  const panelShadow = isLg ? `inset 1px 0 0 ${config.glassBorder}, 0 0 40px ${config.glow}12` : `0 -8px 32px ${config.glow}18`;
+
   return (
     <motion.div
-      className="relative z-10 px-4 pt-3 pb-4"
+      className="relative z-20 w-full shrink-0 border-t border-solid px-4 pt-3 pb-4 lg:absolute lg:inset-y-0 lg:right-0 lg:z-30 lg:flex lg:h-auto lg:min-h-0 lg:w-80 lg:flex-col lg:overflow-y-auto lg:border-t-0 lg:border-l lg:px-5 lg:py-6 lg:backdrop-blur-xl"
       style={{
         background: config.glass,
-        backdropFilter: "blur(20px)",
-        WebkitBackdropFilter: "blur(20px)",
-        borderTop: `1px solid ${config.glassBorder}`,
-        boxShadow: `0 -8px 32px ${config.glow}20`,
+        backdropFilter: "blur(22px)",
+        WebkitBackdropFilter: "blur(22px)",
+        borderColor: config.glassBorder,
+        boxShadow: panelShadow,
       }}
       initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}

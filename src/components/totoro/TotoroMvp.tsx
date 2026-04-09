@@ -13,17 +13,21 @@ import type { Mode } from "@/src/lib/totoro/types";
 export function TotoroMvp() {
   const [energyLevel, setEnergyLevel] = useState(72);
   const [mode, setMode] = useState<Mode>("Rural");
-  const [time, setTime] = useState(() => new Date());
+  /** SSR/初回ペイントとクライアントでズレないよう、マウント後にだけ実時刻を入れる */
+  const [time, setTime] = useState<Date | null>(null);
+  const [mounted, setMounted] = useState(false);
   const [tokenCount, setTokenCount] = useState(1247.83);
   const [solarHarvest, setSolarHarvest] = useState(68);
   const [hydroFlow, setHydroFlow] = useState(52);
 
-  const phase = getSolarPhase(time.getHours());
+  const phase = getSolarPhase(time?.getHours() ?? 12);
   const config = PHASES[phase];
   const isRich = energyLevel > 85;
   const isSilence = energyLevel < 20;
 
   useEffect(() => {
+    setMounted(true);
+    setTime(new Date());
     const t = setInterval(() => setTime(new Date()), 1000);
     return () => clearInterval(t);
   }, []);
@@ -47,22 +51,47 @@ export function TotoroMvp() {
   );
 
   return (
-    <div className="flex justify-center items-center w-full min-h-screen" style={{ background: "#000" }}>
-      <div className="relative flex flex-col overflow-hidden w-full" style={{ ...bgStyle, maxWidth: "430px", height: "100dvh", minHeight: "667px", maxHeight: "932px" }}>
+    <div className="totoro-immersive flex min-h-dvh w-full flex-col items-stretch justify-stretch bg-black text-foreground">
+      <div
+        className="relative flex min-h-dvh w-full max-w-none flex-1 flex-col overflow-hidden"
+        style={bgStyle}
+      >
         {config.starOpacity > 0 && (
-          <div className="absolute inset-0 pointer-events-none z-0" style={{ opacity: config.starOpacity }}>
-            <StarField />
+          <div
+            className="pointer-events-none absolute inset-y-0 left-0 right-0 z-0"
+            style={{ opacity: config.starOpacity }}
+            aria-hidden
+          >
+            {/* Math.random をSSRと揃えないため、マウント後のみ描画 */}
+            {mounted && <StarField />}
           </div>
         )}
 
-        <BasinHeader config={config} time={time} mode={mode} phase={phase} />
+        {/* 風景エリア（モバイルは全幅縦積み / デスクトップは左・中央で横に広がる） */}
+        <div className="relative z-[1] flex min-h-0 min-w-0 flex-1 flex-col lg:z-[2]">
+          {/* Headerは読みやすさ優先で中央寄せ */}
+          <div className="relative z-30 mx-auto w-full max-w-none shrink-0 px-0 lg:max-w-screen-xl lg:px-4">
+            <BasinHeader config={config} time={time} mode={mode} phase={phase} />
+          </div>
 
-        <div className="relative flex-1 overflow-hidden">
-          <VesselGauge energyLevel={energyLevel} config={config} isRich={isRich} isSilence={isSilence} />
-          <LandscapeScene config={config} mode={mode} isRich={isRich} isSilence={isSilence} phase={phase} />
-          <NarrativeBox config={config} energyLevel={energyLevel} isRich={isRich} isSilence={isSilence} />
+          {/* 風景はデスクトップで全幅（フルブリード） */}
+          <div className="relative z-[1] flex min-h-0 w-full max-w-none flex-1 flex-col lg:px-0">
+            <div className="relative min-h-[260px] w-full flex-1 overflow-hidden">
+              {/* 風景(canvas/SVG)は枠いっぱいに敷く */}
+              <div className="absolute inset-0 z-0">
+                <LandscapeScene config={config} mode={mode} isRich={isRich} isSilence={isSilence} phase={phase} />
+              </div>
+
+              {/* UIオーバーレイは崩れないよう中央“覗き窓”に固定 */}
+              <div className="pointer-events-none absolute inset-0 z-10 mx-auto w-full max-w-none lg:max-w-screen-xl lg:px-4">
+                <VesselGauge energyLevel={energyLevel} config={config} isRich={isRich} isSilence={isSilence} />
+                <NarrativeBox config={config} energyLevel={energyLevel} isRich={isRich} isSilence={isSilence} />
+              </div>
+            </div>
+          </div>
         </div>
 
+        {/* マイニング：モバイルはボトムシート / lg は右サイドバー */}
         <MiningDashboard
           config={config}
           mode={mode}
