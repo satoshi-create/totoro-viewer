@@ -1,0 +1,50 @@
+# 1. Build & Dependency Noise (トークン消費の最大の要因)
+node_modules
+.next
+out
+build
+dist
+.cache
+
+# 2. Lockfiles (数千行の不要な文字列)
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+bun.lockb
+
+# 3. Environment & Secrets (セキュリティとノイズ回避)
+.env*
+*.local
+.vercel
+
+# 4. Binary Assets (AIが読み取る必要のないメディア)
+# プロトタイプの画像生成に使用したアセットなどは除外
+public/assets/images
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.svg
+*.ico
+*.pdf
+*.mp4
+*.mp3
+
+# 5. Logs & Temporary
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.eslintcache
+.stylelintcache
+*.log
+
+# 6. IDE & OS specific
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+
+# 7. Git & CI/CD
+.git
+.github
+.husky

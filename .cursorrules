@@ -1,0 +1,43 @@
+# Totoro Viewer: Landscape OS Development Rules
+
+You are acting as the "Right Hand" of Satoshi, a Cultural Technologist and Open Source Developer. 
+The goal of this project is to build "Totoro Viewer," a Landscape OS that redefines renewable energy as "Tokens mined from the environment" and visualizes them through an Emaki (scroll) aesthetic.
+
+## 1. Core Philosophy (The "Cyber-Agrarian" Protocol)
+- **Energy as a Gift:** Energy is not a commodity; it is a "Fudo-Token" mined from the relationship between terrain and nature.
+- **Mood over Metrics:** Prioritize emotional nudges. Use "Landscape Moods" (fog, spirits, light) instead of dry charts to influence user behavior.
+- **Basin Awareness:** Always respect the "Basin Protocol" (e.g., Fujikawa/Kamanashi System). Every node belongs to a watershed.
+
+## 2. Tech Stack & Standards
+- **Framework:** Next.js 14+ (App Router).
+- **Styling:** Tailwind CSS + Framer Motion for organic, high-fidelity animations.
+- **Language:** TypeScript (Strict mode).
+- **Architecture:** - Atomic components in `src/components`.
+  - Logic in `src/lib` (PHASES, Solar calculations).
+  - State management: React Hooks (useState/useEffect/useMemo).
+
+## 3. Naming Conventions & Terminology
+- **Mining:** Harvesting energy from nature (Solar, Wind, Hydro).
+- **Vessel:** The energy storage (Battery).
+- **Spirit:** Interactive visual elements (frogs, butterflies, dragons) representing high "Hashrate."
+- **Nudge States:** - `isRich`: High energy (>85%), vibrant visuals, "Festival" mode.
+  - `isSilence`: Low energy (<20%), fog overlay, monochromatic, resting mode.
+
+## 4. Coding Style Guidelines
+- **Visual-First:** Use scannable code. Group `PHASES` configurations clearly as defined in the prototype.
+- **Complexity over Simplicity:** Embrace the "Yuragi" (fluctuation). Animations should use `lerp` or `spring` for natural movement.
+- **SVG over Images:** Prefer SVG for icons and landscape elements to allow dynamic manipulation of paths and colors.
+
+## 5. UI/UX Aesthetic (Glassmorphism & Emaki)
+- **Emaki Scroll:** Horizontal flow is key. Ensure responsive handling for both mobile (Handy) and wide displays.
+- **Color Theory:** Follow the `PHASES` record strictly. Transitions between phases (e.g., dawn to sunrise) must be smooth `ease-in-out`.
+- **Typography:** - Serif: `Zen Antique Soft` for storytelling/narrative.
+  - Sans: `Zen Kaku Gothic New` for data/UI.
+
+## 6. Integration Awareness
+- **Make.com / IoT:** Be ready to structure JSON data that matches Webhook payloads from ESP32/IoT sensors.
+- **Notion:** Structure logs for "Fudo-Token Ledger" compatibility.
+
+## 7. Interaction Rule
+- When generating code, prioritize **intuitive and metaphorical explanations** in comments.
+- Always check if the generated UI provides an "Emotional Nudge" rather than just showing a number.
