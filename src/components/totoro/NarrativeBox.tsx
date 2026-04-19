@@ -28,16 +28,26 @@ const NARRATIVES = {
   ],
 } satisfies Record<string, string[]>;
 
+const HARMONY_LINE = "流域のすべての力が重なり合っています";
+
 interface Props {
   config: PhaseConfig;
   energyLevel: number;
   isRich: boolean;
   isSilence: boolean;
+  /** 太陽・風・水が同時に高まったときのナラティブ */
+  isHarmony?: boolean;
 }
 
-export function NarrativeBox({ config, isRich, isSilence }: Props) {
-  const key = isRich ? "rich" : isSilence ? "silence" : "normal";
-  const lines = NARRATIVES[key];
+export function NarrativeBox({ config, isRich, isSilence, isHarmony = false }: Props) {
+  const key = isHarmony ? "harmony" : isRich ? "rich" : isSilence ? "silence" : "normal";
+  const lines = isHarmony
+    ? [HARMONY_LINE]
+    : isRich
+      ? NARRATIVES.rich
+      : isSilence
+        ? NARRATIVES.silence
+        : NARRATIVES.normal;
   const [idx, setIdx] = useState(0);
   const [visible, setVisible] = useState(true);
 
@@ -81,7 +91,13 @@ export function NarrativeBox({ config, isRich, isSilence }: Props) {
             <div className="flex items-center gap-1.5 mb-1.5">
               <motion.div className="h-px flex-1" style={{ background: `linear-gradient(to right, ${config.glow}80, transparent)` }} />
               <span style={{ color: config.accentColor, fontSize: "8px", letterSpacing: "0.14em" }}>
-                {isRich ? "◆ SPIRIT BLOOM" : isSilence ? "◇ SILENCE VEIL" : "◈ STATUS"}
+                {isHarmony
+                  ? "✦ BASIN HARMONY"
+                  : isRich
+                    ? "◆ SPIRIT BLOOM"
+                    : isSilence
+                      ? "◇ SILENCE VEIL"
+                      : "◈ STATUS"}
               </span>
               <motion.div className="h-px flex-1" style={{ background: `linear-gradient(to left, ${config.glow}80, transparent)` }} />
             </div>

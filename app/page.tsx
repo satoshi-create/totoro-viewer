@@ -1,5 +1,5 @@
-import { TotoroMvp } from "@/src/components/totoro/TotoroMvp";
+import { TotoroMvpClient } from "./TotoroMvpClient";
 
 export default function Home() {
-  return <TotoroMvp />;
+  return <TotoroMvpClient />;
 }

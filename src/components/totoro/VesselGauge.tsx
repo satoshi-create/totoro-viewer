@@ -18,6 +18,17 @@ export function VesselGauge({ energyLevel, config, isRich, isSilence }: Props) {
   const fillH = vesselInnerH * fillPercent;
   const fillY = 88 - fillH;
 
+  const particles = [
+    { x: 14, y: 78, r: 1.2 },
+    { x: 22, y: 70, r: 1.5 },
+    { x: 32, y: 75, r: 1.1 },
+    { x: 18, y: 60, r: 1.3 },
+    { x: 28, y: 64, r: 1.8 },
+    { x: 36, y: 58, r: 1.2 },
+    { x: 20, y: 52, r: 1.0 },
+    { x: 30, y: 50, r: 1.4 },
+  ] as const;
+
   return (
     <motion.div
       className="absolute top-3 right-3 z-20 flex flex-col items-center sm:top-4 sm:right-4 lg:top-5 lg:right-5"
@@ -75,6 +86,27 @@ export function VesselGauge({ energyLevel, config, isRich, isSilence }: Props) {
           transition={{ duration: 1.2, ease: "easeInOut" }}
         />
 
+        {/* Light particles “stored” in the vessel */}
+        {!isSilence && (
+          <g clipPath="url(#vesselClip)">
+            {particles.map((p, idx) => (
+              <motion.circle
+                key={idx}
+                cx={p.x}
+                cy={p.y}
+                r={p.r}
+                fill={fillColor}
+                opacity={0.12}
+                animate={{
+                  opacity: [0.05, 0.22 + fillPercent * 0.28, 0.05],
+                  cy: [p.y + 2, p.y - 2 - fillPercent * 10, p.y + 2],
+                }}
+                transition={{ duration: 3.5 + idx * 0.4, repeat: Infinity, ease: "easeInOut" }}
+              />
+            ))}
+          </g>
+        )}
+
         {fillH > 4 && (
           <motion.path
             d={`M6,${fillY + 2} Q16,${fillY - 2} 27,${fillY + 2} Q38,${fillY + 6} 48,${fillY + 2}`}
@@ -126,6 +158,36 @@ export function VesselGauge({ energyLevel, config, isRich, isSilence }: Props) {
           return <line key={tick} x1="7" y1={ty} x2="10" y2={ty} stroke={config.glassBorder} strokeWidth="0.8" />;
         })}
       </svg>
+
+      {/* Festival orbit: triple mining icons */}
+      {isRich && !isSilence && (
+        <motion.div
+          className="absolute"
+          style={{ width: "78px", height: "78px", top: "10px" }}
+          animate={{ rotate: 360 }}
+          transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
+        >
+          {[
+            { t: "☀", color: "#fbbf24", deg: 0 },
+            { t: "〰", color: "#c4b5fd", deg: 120 },
+            { t: "≋", color: "#7dd3fc", deg: 240 },
+          ].map((i) => (
+            <div
+              key={i.t}
+              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+              style={{
+                transform: `translate(-50%, -50%) rotate(${i.deg}deg) translate(36px) rotate(${-i.deg}deg)`,
+                color: i.color,
+                fontSize: "12px",
+                textShadow: `0 0 10px ${i.color}`,
+              }}
+              aria-hidden
+            >
+              {i.t}
+            </div>
+          ))}
+        </motion.div>
+      )}
 
       <motion.div
         className="mt-1 px-1.5 py-0.5 rounded text-center"

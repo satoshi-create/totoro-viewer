@@ -14,6 +14,10 @@ interface Props {
   isRich: boolean;
   isSilence: boolean;
   phase: SolarPhase;
+  /** 平滑化された風力ゲージ（0–100） */
+  windPower: number;
+  /** 突風を含む揺れ用の専用値（未指定時は windPower のみ使用） */
+  windEffect?: number;
 }
 
 function Butterfly({
@@ -266,8 +270,14 @@ function CelestialBody({ phase, config }: { phase: SolarPhase; config: PhaseConf
   );
 }
 
-export function LandscapeScene({ config, mode, isRich, isSilence, phase }: Props) {
+export function LandscapeScene({ config, mode, isRich, isSilence, phase, windPower, windEffect }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  // ゲージの風と「揺れチャネル」を混ぜ、林冠の動きに突風の気配だけ足す
+  const effect = windEffect ?? windPower;
+  const wind01 = Math.min(1, Math.max(0, (windPower * 0.55 + effect * 0.45) / 100));
+  const cloudDur = 28 - wind01 * 18;
+  const sway = 2 + wind01 * 6;
 
   const spiritCount = isSilence ? 1 : isRich ? 6 : 3;
   const frogsCount = isSilence ? 0 : isRich ? 4 : 2;
@@ -354,6 +364,19 @@ export function LandscapeScene({ config, mode, isRich, isSilence, phase }: Props
 
         <CelestialBody phase={phase} config={config} />
 
+        {/* ── Wind-driven cloud layer ── */}
+        <g opacity={mode === "Urban" ? 0.35 : 0.55}>
+          <motion.g animate={{ x: [0, -120, 0] }} transition={{ duration: cloudDur, repeat: Infinity, ease: "linear" }}>
+            <ellipse cx={420} cy={58} rx={90} ry={28} fill="white" opacity="0.45" />
+            <ellipse cx={360} cy={66} rx={65} ry={24} fill="white" opacity="0.35" />
+            <ellipse cx={520} cy={70} rx={55} ry={20} fill="white" opacity="0.32" />
+          </motion.g>
+          <motion.g animate={{ x: [0, 160, 0] }} transition={{ duration: cloudDur + 8, repeat: Infinity, ease: "linear" }}>
+            <ellipse cx={1550} cy={52} rx={110} ry={32} fill="white" opacity="0.35" />
+            <ellipse cx={1480} cy={60} rx={75} ry={26} fill="white" opacity="0.28" />
+          </motion.g>
+        </g>
+
         {(phase === "morning" || phase === "midday" || phase === "afternoon") && (
           <g opacity="0.55">
             <motion.g animate={{ x: [0, 30, 0] }} transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}>
@@ -386,7 +409,7 @@ export function LandscapeScene({ config, mode, isRich, isSilence, phase }: Props
         />
         <rect x="0" y="298" width={SCENE_W} height="22" fill={config.ground} />
 
-        {mode !== "Urban" && (
+        {mode === "Rural" && (
           <g transform="translate(500, 268)">
             <rect x={0} y={0} width={185} height={20} rx={2} fill={config.water} opacity="0.45" />
             {[35, 70, 105, 140].map((ox) => (
@@ -435,6 +458,59 @@ export function LandscapeScene({ config, mode, isRich, isSilence, phase }: Props
           </g>
         )}
 
+        {/* Urban: balcony railing + single panel */}
+        {mode === "Urban" && (
+          <g>
+            <rect x={0} y={270} width={SCENE_W} height={6} fill="rgba(255,255,255,0.10)" />
+            {Array.from({ length: 18 }, (_, i) => (
+              <rect key={i} x={40 + i * 120} y={242} width={10} height={34} fill="rgba(255,255,255,0.08)" />
+            ))}
+            <g transform="translate(240, 236)">
+              <rect x={0} y={0} width={78} height={44} rx={4} fill="rgba(5,25,55,0.65)" stroke="rgba(120,200,255,0.35)" strokeWidth={1} />
+              {[1, 2, 3].map((i) => (
+                <line key={i} x1={(78 / 4) * i} y1={0} x2={(78 / 4) * i} y2={44} stroke="rgba(120,200,255,0.18)" strokeWidth={1} />
+              ))}
+              <motion.rect
+                x={0}
+                y={0}
+                width={78}
+                height={44}
+                rx={4}
+                fill={config.accentColor}
+                opacity={0.08 + wind01 * 0.06}
+                animate={{ opacity: [0.06, 0.14 + wind01 * 0.08, 0.06] }}
+                transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+              />
+            </g>
+          </g>
+        )}
+
+        {/* Mobility: moving dragon vein line */}
+        {mode === "Mobility" && (
+          <g opacity="0.9">
+            <motion.path
+              d={`M0,210 C220,180 420,240 650,205 C900,165 1120,250 1420,205 C1700,165 1900,240 ${SCENE_W},205`}
+              fill="none"
+              stroke={config.waterHighlight}
+              strokeWidth={2}
+              strokeOpacity={0.35 + wind01 * 0.25}
+              animate={{ strokeDashoffset: [0, -240] }}
+              style={{ strokeDasharray: "14 10" }}
+              transition={{ duration: 6 + (1 - wind01) * 8, repeat: Infinity, ease: "linear" }}
+            />
+            <motion.path
+              d={`M0,225 C240,260 520,180 760,230 C1040,290 1260,190 1540,238 C1820,285 1980,200 ${SCENE_W},235`}
+              fill="none"
+              stroke={config.glow}
+              strokeWidth={1.4}
+              strokeOpacity={0.18 + wind01 * 0.22}
+              animate={{ strokeDashoffset: [0, 240] }}
+              style={{ strokeDasharray: "10 12" }}
+              transition={{ duration: 7 + (1 - wind01) * 10, repeat: Infinity, ease: "linear" }}
+            />
+          </g>
+        )}
+
         <g>
           {[
             { x: 350, y: 265, h: 58 },
@@ -444,7 +520,14 @@ export function LandscapeScene({ config, mode, isRich, isSilence, phase }: Props
             { x: 455, y: 267, h: 55 },
             { x: 480, y: 272, h: 42 },
           ].map((t, i) => (
-            <CedarTree key={i} {...t} config={config} />
+            <motion.g
+              key={i}
+              animate={{ rotate: [-sway, sway, -sway] }}
+              transition={{ duration: 3.2 + i * 0.35, repeat: Infinity, ease: "easeInOut" }}
+              style={{ transformOrigin: `${t.x}px ${t.y}px` }}
+            >
+              <CedarTree {...t} config={config} />
+            </motion.g>
           ))}
         </g>
 

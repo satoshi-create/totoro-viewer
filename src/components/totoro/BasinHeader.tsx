@@ -60,6 +60,43 @@ export function BasinHeader({ config, time, mode, phase }: Props) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 1, ease: "easeOut" }}
     >
+      {/* Desktop: basin map hint (faint) */}
+      <svg
+        className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block"
+        viewBox="0 0 900 120"
+        preserveAspectRatio="none"
+        aria-hidden
+        style={{ opacity: 0.18 }}
+      >
+        <defs>
+          <linearGradient id="basinLine" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor={config.glow} stopOpacity="0.0" />
+            <stop offset="35%" stopColor={config.glow} stopOpacity="0.35" />
+            <stop offset="65%" stopColor={config.accentColor} stopOpacity="0.25" />
+            <stop offset="100%" stopColor={config.glow} stopOpacity="0.0" />
+          </linearGradient>
+        </defs>
+        {/* main river */}
+        <path
+          d="M40,80 C120,60 180,92 250,78 C330,62 410,38 500,50 C610,64 680,44 760,56 C820,64 860,54 880,46"
+          fill="none"
+          stroke="url(#basinLine)"
+          strokeWidth="2"
+        />
+        {/* tributaries */}
+        {[
+          "M220,76 C210,60 210,44 200,30",
+          "M420,54 C410,40 408,30 390,18",
+          "M620,58 C612,42 606,30 590,18",
+          "M740,56 C730,44 722,34 710,22",
+        ].map((d, i) => (
+          <path key={i} d={d} fill="none" stroke={config.glassBorder} strokeWidth="1.2" opacity="0.55" />
+        ))}
+        {/* location marker: Hinoharu */}
+        <circle cx="420" cy="54" r="3.2" fill={config.accentColor} opacity="0.7" />
+        <circle cx="420" cy="54" r="7" fill="none" stroke={config.accentColor} opacity="0.35" />
+      </svg>
+
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 mb-1">
           <motion.span

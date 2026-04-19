@@ -1,14 +1,19 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import type { UseMiningOptions } from "@/src/hooks/useMining";
 import { BasinHeader } from "./BasinHeader";
 import { LandscapeScene } from "./LandscapeScene";
 import { MiningDashboard } from "./MiningDashboard";
 import { NarrativeBox } from "./NarrativeBox";
 import { VesselGauge } from "./VesselGauge";
+import { useMining } from "@/src/hooks/useMining";
 import { PHASES } from "@/src/lib/totoro/phases";
 import { getSolarPhase } from "@/src/lib/totoro/solar";
 import type { Mode } from "@/src/lib/totoro/types";
+
+/** デモ時 true。false にすると Supabase 実機取得パス（未取得時は初期値を維持） */
+const IS_DEMO_MINING = true;
 
 export function TotoroMvp() {
   const [energyLevel, setEnergyLevel] = useState(72);
@@ -17,8 +22,16 @@ export function TotoroMvp() {
   const [time, setTime] = useState<Date | null>(null);
   const [mounted, setMounted] = useState(false);
   const [tokenCount, setTokenCount] = useState(1247.83);
-  const [solarHarvest, setSolarHarvest] = useState(68);
-  const [hydroFlow, setHydroFlow] = useState(52);
+
+  const miningOptions = useMemo<UseMiningOptions>(
+    () => ({
+      isDemo: IS_DEMO_MINING,
+      pulseIntervalMs: 1000,
+    }),
+    [],
+  );
+
+  const { solarHarvest, hydroFlow, windPower, windEffect, isHarmony, lastUpdated } = useMining(miningOptions);
 
   const phase = getSolarPhase(time?.getHours() ?? 12);
   const config = PHASES[phase];
@@ -35,8 +48,6 @@ export function TotoroMvp() {
   useEffect(() => {
     const t = setInterval(() => {
       setTokenCount((p) => parseFloat((p + Math.random() * 0.09 * (energyLevel / 100)).toFixed(2)));
-      setSolarHarvest((p) => Math.min(100, Math.max(0, p + (Math.random() - 0.47) * 2.5)));
-      setHydroFlow((p) => Math.min(100, Math.max(0, p + (Math.random() - 0.5) * 1.8)));
     }, 3500);
     return () => clearInterval(t);
   }, [energyLevel]);
@@ -79,13 +90,27 @@ export function TotoroMvp() {
             <div className="relative min-h-[260px] w-full flex-1 overflow-hidden">
               {/* 風景(canvas/SVG)は枠いっぱいに敷く */}
               <div className="absolute inset-0 z-0">
-                <LandscapeScene config={config} mode={mode} isRich={isRich} isSilence={isSilence} phase={phase} />
+                <LandscapeScene
+                  config={config}
+                  mode={mode}
+                  isRich={isRich}
+                  isSilence={isSilence}
+                  phase={phase}
+                  windPower={windPower}
+                  windEffect={windEffect}
+                />
               </div>
 
               {/* UIオーバーレイは崩れないよう中央“覗き窓”に固定 */}
               <div className="pointer-events-none absolute inset-0 z-10 mx-auto w-full max-w-none lg:max-w-screen-xl lg:px-4">
                 <VesselGauge energyLevel={energyLevel} config={config} isRich={isRich} isSilence={isSilence} />
-                <NarrativeBox config={config} energyLevel={energyLevel} isRich={isRich} isSilence={isSilence} />
+                <NarrativeBox
+                  config={config}
+                  energyLevel={energyLevel}
+                  isRich={isRich}
+                  isSilence={isSilence}
+                  isHarmony={isHarmony}
+                />
               </div>
             </div>
           </div>
@@ -99,6 +124,9 @@ export function TotoroMvp() {
           tokenCount={tokenCount}
           solarHarvest={solarHarvest}
           hydroFlow={hydroFlow}
+          windPower={windPower}
+          windEffect={windEffect}
+          lastUpdated={lastUpdated}
           energyLevel={energyLevel}
           setEnergyLevel={setEnergyLevel}
           isRich={isRich}

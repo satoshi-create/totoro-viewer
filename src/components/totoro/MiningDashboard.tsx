@@ -11,6 +11,11 @@ interface Props {
   tokenCount: number;
   solarHarvest: number;
   hydroFlow: number;
+  windPower: number;
+  /** 造形揺れと同系の平滑化された風応答（0–100） */
+  windEffect?: number;
+  /** 生パルスが最後に届いた時刻（展示用） */
+  lastUpdated?: number | null;
   energyLevel: number;
   setEnergyLevel: (n: number) => void;
   isRich: boolean;
@@ -94,6 +99,9 @@ export function MiningDashboard({
   tokenCount,
   solarHarvest,
   hydroFlow,
+  windPower,
+  windEffect,
+  lastUpdated,
   energyLevel,
   setEnergyLevel,
   isRich,
@@ -111,6 +119,14 @@ export function MiningDashboard({
 
   const statusColor = isSilence ? "#f97316" : isRich ? "#34d399" : config.accentColor;
   const statusLabel = isSilence ? "SILENCE" : isRich ? "BLOOM" : "STEADY";
+
+  // Nature Flux: 三位一体（Solar / Wind / Hydro）の統合
+  const flux = (solarHarvest * 0.34 + windPower * 0.33 + hydroFlow * 0.33) / 100;
+  const fluxPct = Math.round(flux * 100);
+
+  // Basin Harmony: バランスが良い（偏りが少ない）ときに点灯
+  const spread = Math.max(solarHarvest, windPower, hydroFlow) - Math.min(solarHarvest, windPower, hydroFlow);
+  const isHarmony = spread <= 14 && fluxPct >= 45;
 
   const panelShadow = isLg ? `inset 1px 0 0 ${config.glassBorder}, 0 0 40px ${config.glow}12` : `0 -8px 32px ${config.glow}18`;
 
@@ -185,6 +201,7 @@ export function MiningDashboard({
 
       <div className="space-y-2.5 mb-3">
         <ProgressBar label="SOLAR HARVEST" icon="☀" value={solarHarvest} color="#fbbf24" glowColor="#fcd34d" config={config} />
+        <ProgressBar label="WIND POWER" icon="〰" value={windPower} color="#a78bfa" glowColor="#c4b5fd" config={config} />
         <ProgressBar
           label="BASIN GRAVITY FLOW"
           icon="≋"
@@ -193,6 +210,80 @@ export function MiningDashboard({
           glowColor="#7dd3fc"
           config={config}
         />
+      </div>
+
+      {/* ── Nature Flux / Harmony ── */}
+      <div className="mb-3 rounded-xl p-3"
+        style={{
+          background: `${config.glassBorder}22`,
+          border: `1px solid ${config.glassBorder}`,
+        }}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <div style={{ color: config.textMuted, fontSize: "9px", letterSpacing: "0.14em" }}>NATURE FLUX</div>
+            <div className="mt-1 flex items-baseline gap-2">
+              <span
+                className="tabular-nums"
+                style={{
+                  color: config.accentColor,
+                  fontFamily: "var(--font-zen-kaku), sans-serif",
+                  fontSize: "22px",
+                  fontWeight: 300,
+                  letterSpacing: "-0.01em",
+                  textShadow: `0 0 18px ${config.glow}`,
+                  lineHeight: 1,
+                }}
+              >
+                {fluxPct}
+              </span>
+              <span style={{ color: config.textMuted, fontSize: "11px", letterSpacing: "0.08em" }}>%</span>
+            </div>
+          </div>
+
+          <div className="text-right">
+            <div style={{ color: config.textMuted, fontSize: "9px", letterSpacing: "0.12em" }}>BASIN</div>
+            <motion.div
+              className="mt-1 inline-flex items-center gap-1.5 rounded px-2 py-1"
+              style={{
+                background: `${(isHarmony ? "#34d399" : statusColor)}22`,
+                border: `1px solid ${(isHarmony ? "#34d399" : statusColor)}55`,
+                color: isHarmony ? "#34d399" : statusColor,
+                fontSize: "9px",
+                letterSpacing: "0.12em",
+              }}
+              animate={isHarmony ? { opacity: [0.75, 1, 0.75] } : { opacity: 1 }}
+              transition={isHarmony ? { duration: 2.2, repeat: Infinity } : { duration: 0.2 }}
+            >
+              <span>{isHarmony ? "◎" : "◈"}</span>
+              <span>{isHarmony ? "BASIN HARMONY" : statusLabel}</span>
+            </motion.div>
+          </div>
+        </div>
+
+        <div className="mt-2">
+          <div className="w-full rounded-full overflow-hidden relative" style={{ height: "8px", background: `${config.glassBorder}55` }}>
+            <motion.div
+              className="absolute left-0 top-0 h-full rounded-full"
+              style={{ background: `linear-gradient(90deg, ${config.glow}50, ${config.accentColor})` }}
+              animate={{ width: `${fluxPct}%` }}
+              transition={{ duration: 1.1, ease: "easeInOut" }}
+            />
+          </div>
+          <div className="mt-1 flex justify-between text-[9px]" style={{ color: config.textMuted, letterSpacing: "0.06em" }}>
+            <span>☀ {Math.round(solarHarvest)}%</span>
+            <span title="Wind sway channel">
+              〰 {Math.round(windPower)}%
+              {windEffect !== undefined ? ` · ${Math.round(windEffect)}` : ""}
+            </span>
+            <span>≋ {Math.round(hydroFlow)}%</span>
+          </div>
+          {lastUpdated != null && (
+            <div className="mt-1 text-[8px] opacity-80" style={{ color: config.textMuted, letterSpacing: "0.08em" }}>
+              Pulse · {new Date(lastUpdated).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="mb-3">
